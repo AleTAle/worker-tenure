@@ -30,4 +30,12 @@ int main() {
     check(rejects([&]{ a.setName("Макаров"); }), "missing initials");
     check(rejects([&]{ a.tenure(2020); }), "invalid reference year");
     check(rejects([]{ selectNames({},-1,2026); }), "negative threshold");
+    a.setName("Де Лука А.Б.");
+    check(a.surname() == "Де Лука", "compound surname");
+    check(rejects([&]{ a.setName("Орлов 123"); }) && a.surname()=="Де Лука", "numeric initials");
+    a.setName("Ёлкин Ё.");
+    check(a.surname() == "Ёлкин", "one initial");
+    a.setName("Van Dyke A. B.");
+    check(a.surname() == "Van Dyke", "Latin initials");
+    check(rejects([&]{ a.setName("А.Б."); }), "missing surname");
 }

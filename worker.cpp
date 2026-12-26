@@ -25,10 +25,36 @@ WORKER::WORKER(std::string n, std::string p, long long s, int y) {
     setSalary(s);
     setYear(y);
 }
+// Read the dotted initials from the right, preserving spaces inside the surname.
+static std::size_t surnameEnd(const std::string& n) {
+    auto invalid = std::invalid_argument("Введите фамилию и инициалы, например Орлов И. В.");
+    std::size_t end = n.size();
+    for (int count = 0; count < 2; ++count) {
+        if (!end || n[end - 1] != '.') throw invalid;
+        --end;
+        if (!end) throw invalid;
+        const unsigned char c = n[--end];
+        if (c >= 0x80 && end > 0) {
+            // UTF-8: Russian letters А–я, Ё and ё.
+            const unsigned char lead = n[--end];
+            if (!( (lead == 0xd0 && (c == 0x81 || (c >= 0x90 && c <= 0xbf))) ||
+                   (lead == 0xd1 && (c == 0x91 || (c >= 0x80 && c <= 0x8f))) ))
+                throw invalid;
+        } else if (!(('A' <= c && c <= 'Z') || ('a' <= c && c <= 'z'))) {
+            throw invalid;
+        }
+        const auto beforeSpace = end;
+        while (end && (n[end - 1] == ' ' || n[end - 1] == '\t')) --end;
+        if (end && n[end - 1] == '.' && count == 0) continue;
+        if (end == 0 || beforeSpace == end || n.find_first_of("0123456789.") < end)
+            throw invalid;
+        return end;
+    }
+    throw invalid;
+}
 void WORKER::setName(std::string n) {
     n = trimmed(n);
-    if (n.find_first_of(" \t") == std::string::npos)
-        throw std::invalid_argument("После фамилии укажите инициалы через пробел");
+    surnameEnd(n);
     name_ = std::move(n);
 }
 void WORKER::setPosition(std::string p) { position_ = trimmed(p); }
@@ -40,7 +66,7 @@ void WORKER::setYear(int y) {
     if (y < 1 || y > currentYear()) throw std::invalid_argument("Некорректный год приёма");
     year_ = y;
 }
-std::string WORKER::surname() const { return name_.substr(0, name_.find_first_of(" \t")); }
+std::string WORKER::surname() const { return name_.substr(0, surnameEnd(name_)); }
 int WORKER::tenure(int asOf) const {
     if (asOf < year_) throw std::invalid_argument("Расчётный год раньше приёма");
     return asOf - year_;

@@ -28,7 +28,7 @@ int main() try {
         std::cout << "\nРаботник " << staff.size() + 1 << '\n';
         try {
             WORKER w;
-            w.setName(line("Фамилия и инициалы: "));
+            w.setName(line("Фамилия и инициалы (Орлов И. В.): "));
             w.setPosition(line("Должность: "));
             w.setSalary(number("Зарплата в рублях: ", 0, 2147483647));
             w.setYear(number("Год приёма: ", 1, year));
